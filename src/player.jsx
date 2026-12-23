@@ -42,7 +42,7 @@ export function PlayerProvider({children}){
  }
  useEffect(()=>{
   if(!('mediaSession' in navigator))return
-  if(station)navigator.mediaSession.metadata=new MediaMetadata({title:station.name,artist:stationMeta(station)||'Quebra-Galho Rádio',album:'Quebra-Galho'})
+  if(station)navigator.mediaSession.metadata=new MediaMetadata({title:station.name,artist:stationMeta(station)||'NumSó Rádio',album:'NumSó'})
   navigator.mediaSession.setActionHandler('play',()=>audio.current?.play())
   navigator.mediaSession.setActionHandler('pause',()=>audio.current?.pause())
   navigator.mediaSession.setActionHandler('previoustrack',()=>step(-1))

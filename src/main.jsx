@@ -21,7 +21,7 @@ function Root(){
  return <div className="h-full max-w-[760px] mx-auto flex flex-col border-x border-line">
   <header className="flex items-center gap-2 p-2 border-b border-line">
    <button aria-label="Menu" className="p-2" onClick={()=>setOpen(true)}><Menu/></button>
-   <Link to="/" search={{}} className="font-bold text-lg flex-1">Quebra-Galho</Link>
+   <Link to="/" search={{}} className="font-bold text-lg flex-1">NumSó</Link>
    <Palette size={18} aria-hidden/>
    <select aria-label="Tema" value={theme} onChange={e=>setTheme(e.target.value)} style={{width:'auto',padding:8}}>{Object.entries(themes).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select>
   </header>

@@ -1,6 +1,6 @@
-# Quebra-Galho — novo front (protótipo)
+# NumSó — novo front (protótipo)
 
-Protótipo do novo front do Quebra-Galho, projetado pelo Claude (claude.ai)
+Protótipo do novo front do NumSó (antes Quebra-Galho), projetado pelo Claude (claude.ai)
 a pedido do dono, na stack React + TanStack Router/Query + Tailwind CSS,
 para validação visual antes de qualquer subida para produção.
 
