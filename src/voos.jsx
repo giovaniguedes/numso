@@ -23,10 +23,24 @@ export function VoosScreen(){
  const {data,isLoading,isError,error,refetch,dataUpdatedAt}=useQuery({
   queryKey:['voos',bbox],
   queryFn:async()=>{
-   const r=await fetch(`https://opensky-network.org/api/states/all?lamin=${bbox.lamin}&lomin=${bbox.lomin}&lamax=${bbox.lamax}&lomax=${bbox.lomax}`)
-   if(!r.ok)throw new Error('HTTP '+r.status)
-   const j=await r.json()
-   return (j.states||[]).filter(s=>s[5]!=null&&s[6]!=null&&!s[8])
+   const direta=`https://opensky-network.org/api/states/all?lamin=${bbox.lamin}&lomin=${bbox.lomin}&lamax=${bbox.lamax}&lomax=${bbox.lomax}`
+   // A OpenSky não libera CORS para páginas de outro domínio: a busca tenta
+   // direto e, se o navegador bloquear, passa por pontes públicas (dado
+   // público, sem credencial). O caminho definitivo é um proxy na VM.
+   const vias=[direta,
+    `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(direta)}`,
+    `https://api.allorigins.win/raw?url=${encodeURIComponent(direta)}`]
+   let ultimo=null
+   for(const via of vias){
+    try{
+     const r=await fetch(via)
+     if(!r.ok)throw new Error('HTTP '+r.status)
+     const j=await r.json()
+     if(!j||!('states' in j))throw new Error('resposta inesperada')
+     return (j.states||[]).filter(s=>s[5]!=null&&s[6]!=null&&!s[8])
+    }catch(e){ultimo=e}
+   }
+   throw ultimo||new Error('falha')
   },
   refetchInterval:30000,refetchIntervalInBackground:false,staleTime:20000,retry:1,
  })
