@@ -18,6 +18,13 @@ servida pelo GitHub Pages a partir da pasta `/docs` da branch `main`.
 - Distância: apenas 4 cidades de exemplo, estrada simulada (não é a
   distância de estrada real do site atual).
 - Remover fundo: tela de exemplo, sem processamento real.
+- Voos ao vivo: de verdade desde 2026-12-23 — mapa (Leaflet/OpenStreetMap)
+  com posições ADS-B da OpenSky Network direto do navegador, sem chave,
+  atualização a cada 30 s com a tela aberta; toque num avião ou na lista
+  para ver voo, companhia (pelo prefixo do callsign), altitude, velocidade,
+  rumo e distância. A OpenSky não traz modelo da aeronave nem matrícula;
+  a evolução natural é um proxy na VM servindo adsb.fi/adsb.lol (que têm
+  esses dados, mas não liberam CORS para o navegador).
 - Rádio: de verdade desde 2026-12-23 — catálogo comunitário radio-browser.info
   (busca, país, mais ouvidas), streams HTTPS direto da fonte, favoritas no
   aparelho, mini-player persistente com play/pausa/parar/próxima, volume,

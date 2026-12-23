@@ -5,6 +5,7 @@ import {QueryClient,QueryClientProvider} from '@tanstack/react-query'
 import {Menu,X,Play,Pause,SkipForward,SkipBack,Palette,Star} from 'lucide-react'
 import {tools} from './catalog'
 import {Pix,Distance,Background,RadioScreen,Soon} from './tools'
+import {VoosScreen} from './voos'
 import {PlayerProvider,usePlayer,stationMeta} from './player'
 import './index.css'
 
@@ -50,7 +51,7 @@ function Home(){
  return <ul className="grid grid-cols-3 gap-2 p-2">{tools.filter(t=>!cat||t.cat===cat).map(t=><li key={t.id}>
   <Link to="/$id" params={{id:t.id}} className="h-24 flex flex-col items-center justify-center gap-2 rounded-xl bg-card border border-line px-1 text-center text-[13px] leading-tight"><t.Icon className="text-acc" size={28}/>{t.name}</Link></li>)}</ul>
 }
-const screens={pix:Pix,distancia:Distance,fundo:Background,radio:RadioScreen}
+const screens={pix:Pix,distancia:Distance,fundo:Background,radio:RadioScreen,voos:VoosScreen}
 function Tool(){
  const {id}=useParams({strict:false}),C=screens[id]
  return C?<C key={id}/>:<Soon title={tools.find(t=>t.id===id)?.name??'Ferramenta não encontrada'}/>
