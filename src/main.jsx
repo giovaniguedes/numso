@@ -2,7 +2,7 @@ import {createRoot} from 'react-dom/client'
 import {useState,useEffect} from 'react'
 import {RouterProvider,createRouter,createRootRoute,createRoute,createMemoryHistory,Outlet,Link,useParams,useSearch,useNavigate} from '@tanstack/react-router'
 import {QueryClient,QueryClientProvider} from '@tanstack/react-query'
-import {Menu,X,Play,Pause,SkipForward,Palette,Square} from 'lucide-react'
+import {Menu,X,Play,Pause,SkipForward,SkipBack,Palette,Square,Star} from 'lucide-react'
 import {tools} from './catalog'
 import {Pix,Distance,Background,RadioScreen,Soon} from './tools'
 import {PlayerProvider,usePlayer,stationMeta} from './player'
@@ -25,11 +25,16 @@ function Root(){
    <select aria-label="Tema" value={theme} onChange={e=>setTheme(e.target.value)} style={{width:'auto',padding:8}}>{Object.entries(themes).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select>
   </header>
   <main className="flex-1 overflow-y-auto"><Outlet/></main>
-  <aside aria-label="Rádio" className="flex items-center gap-2 px-3 py-2 bg-card border-t border-line">
-   <button aria-label={p.on?'Pausar':'Tocar'} disabled={!p.station} className="p-2 rounded-full bg-acc text-on disabled:opacity-40" onClick={p.toggle}>{p.on?<Pause size={18}/>:<Play size={18}/>}</button>
-   <Link to="/$id" params={{id:'radio'}} className="flex-1 text-sm min-w-0"><span className="block truncate">{p.station?p.station.name:'Rádio'}</span><span className="block text-xs text-mute truncate">{p.station?(p.on?'Tocando':(p.erro||'Pausada'))+' · '+(stationMeta(p.station)||'radio-browser.info'):'Escolha uma estação para ouvir'}</span></Link>
-   {p.station&&<button aria-label="Parar" className="p-2" onClick={p.stop}><Square size={16}/></button>}
-   {p.station&&<button aria-label="Próxima estação" className="p-2" onClick={()=>p.step(1)}><SkipForward size={18}/></button>}
+  <aside aria-label="Rádio" className="px-3 py-2 bg-card border-t border-line space-y-1">
+   <p className="text-sm min-w-0"><span className="block truncate font-bold">{p.station?p.station.name:'Rádio'}</span><span className="block text-xs text-mute truncate">{p.station?(p.on?'Tocando':(p.erro||'Pausada'))+' · '+(stationMeta(p.station)||'radio-browser.info')+(p.timerMin?` · desliga em ${p.timerMin} min`:''):'Escolha uma estação na ferramenta Rádio para ouvir'}</span></p>
+   <div className="flex items-center gap-1">
+    <button aria-label="Estação anterior" disabled={!p.station} className="p-2 disabled:opacity-40" onClick={()=>p.step(-1)}><SkipBack size={18}/></button>
+    <button aria-label={p.on?'Pausar':'Tocar'} disabled={!p.station} className="p-2 rounded-full bg-acc text-on disabled:opacity-40" onClick={p.toggle}>{p.on?<Pause size={18}/>:<Play size={18}/>}</button>
+    <button aria-label="Parar" disabled={!p.station} className="p-2 disabled:opacity-40" onClick={p.stop}><Square size={16}/></button>
+    <button aria-label="Próxima estação" disabled={!p.station} className="p-2 disabled:opacity-40" onClick={()=>p.step(1)}><SkipForward size={18}/></button>
+    <input type="range" aria-label="Volume" min="0" max="1" step="0.05" value={p.volume} onChange={e=>p.setVolume(Number(e.target.value))} className="flex-1 min-w-16"/>
+    {p.station&&<button aria-label={p.isFav(p.station.stationuuid)?'Tirar dos favoritos':'Favoritar'} className="p-2" onClick={()=>p.toggleFav(p.station)}><Star size={18} className={p.isFav(p.station.stationuuid)?'text-acc':''} fill={p.isFav(p.station.stationuuid)?'currentColor':'none'}/></button>}
+   </div>
   </aside>
   {open&&<div className="fixed inset-0 z-20 bg-black/50" onClick={()=>setOpen(false)}>
    <nav className="h-full w-72 max-w-[85%] bg-bg overflow-y-auto p-3 space-y-1" style={{marginLeft:'max(0px,calc(50% - 380px))'}} onClick={e=>e.stopPropagation()}>
