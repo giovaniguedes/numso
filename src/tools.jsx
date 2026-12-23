@@ -86,6 +86,7 @@ export function RadioScreen(){
   return r.json()
  }})
  const lista=data||[]
+ useEffect(()=>{if(lista.length)p.setQueue(lista)},[data])
  return <Shell title="Rádio" use={p.station?p.toggle:null} useLabel={p.on?'Pausar':'Tocar'}>
   <div className="flex gap-2">
    <input type="search" placeholder="Buscar estação" value={busca} onChange={e=>setBusca(e.target.value)} className="flex-1"/>
@@ -100,7 +101,7 @@ export function RadioScreen(){
     {p.timerMin>0&&<button className="px-3 py-1 rounded-full border border-line" onClick={()=>p.setTimer(0)}>Cancelar timer</button>}
    </div>
   </div>}
-  {p.favs.length>0&&<><h2 className="font-bold pt-1">Favoritas</h2>{p.favs.map(s=><StationRow key={'f'+s.stationuuid} s={s} list={p.favs}/>)}</>}
+  {p.favs.length>0&&<><h2 className="font-bold pt-1">Favoritas</h2>{p.favs.map(s=><StationRow key={'f'+s.stationuuid} s={s} list={null}/>)}</>}
   <h2 className="font-bold pt-1">{q?`Resultados para “${q}”`:'Mais ouvidas'}</h2>
   {isLoading&&<p className="text-mute">Buscando estações…</p>}
   {isError&&<p className="text-mute">Não deu para carregar as estações agora. Confira a conexão e tente de novo.</p>}

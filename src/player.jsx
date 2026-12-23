@@ -37,8 +37,8 @@ export function PlayerProvider({children}){
  const step=d=>{
   if(!station||!list.length)return
   const i=list.findIndex(s=>s.stationuuid===station.stationuuid)
-  const n=list[(i+d+list.length)%list.length]
-  if(n)playStation(n)
+  const n=i<0?(d>0?list[0]:list[list.length-1]):list[(i+d+list.length)%list.length]
+  if(n&&n.stationuuid!==station.stationuuid)playStation(n)
  }
  useEffect(()=>{
   if(!('mediaSession' in navigator))return
@@ -51,5 +51,5 @@ export function PlayerProvider({children}){
  const setVolume=v=>{audio.current.volume=v;setVolumeState(v)}
  const isFav=u=>favs.some(f=>f.stationuuid===u)
  const toggleFav=s=>setFavs(f=>isFav(s.stationuuid)?f.filter(x=>x.stationuuid!==s.stationuuid):[...f,s])
- return <C.Provider value={{station,list,on,volume,timerMin,erro,setErro,favs,isFav,toggleFav,playStation,toggle,stop,step,setVolume,setTimer}}>{children}</C.Provider>
+ return <C.Provider value={{station,list,setQueue:setList,on,volume,timerMin,erro,setErro,favs,isFav,toggleFav,playStation,toggle,stop,step,setVolume,setTimer}}>{children}</C.Provider>
 }
