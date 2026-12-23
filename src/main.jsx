@@ -2,7 +2,7 @@ import {createRoot} from 'react-dom/client'
 import {useState,useEffect} from 'react'
 import {RouterProvider,createRouter,createRootRoute,createRoute,createMemoryHistory,Outlet,Link,useParams,useSearch,useNavigate} from '@tanstack/react-router'
 import {QueryClient,QueryClientProvider} from '@tanstack/react-query'
-import {Menu,X,Play,Pause,SkipForward,SkipBack,Palette,Square,Star} from 'lucide-react'
+import {Menu,X,Play,Pause,SkipForward,SkipBack,Palette,Star} from 'lucide-react'
 import {tools} from './catalog'
 import {Pix,Distance,Background,RadioScreen,Soon} from './tools'
 import {PlayerProvider,usePlayer,stationMeta} from './player'
@@ -30,8 +30,7 @@ function Root(){
    <div className="flex items-center gap-1">
     <button aria-label="Estação anterior" disabled={!p.station} className="p-2 disabled:opacity-40" onClick={()=>p.step(-1)}><SkipBack size={18}/></button>
     <button aria-label={p.on?'Pausar':'Tocar'} disabled={!p.station} className="p-2 rounded-full bg-acc text-on disabled:opacity-40" onClick={p.toggle}>{p.on?<Pause size={18}/>:<Play size={18}/>}</button>
-    <button aria-label="Parar" disabled={!p.station} className="p-2 disabled:opacity-40" onClick={p.stop}><Square size={16}/></button>
-    <button aria-label="Próxima estação" disabled={!p.station} className="p-2 disabled:opacity-40" onClick={()=>p.step(1)}><SkipForward size={18}/></button>
+{''}    <button aria-label="Próxima estação" disabled={!p.station} className="p-2 disabled:opacity-40" onClick={()=>p.step(1)}><SkipForward size={18}/></button>
     <input type="range" aria-label="Volume" min="0" max="1" step="0.05" value={p.volume} onChange={e=>p.setVolume(Number(e.target.value))} className="flex-1 min-w-16"/>
     {p.station&&<button aria-label={p.isFav(p.station.stationuuid)?'Tirar dos favoritos':'Favoritar'} className="p-2" onClick={()=>p.toggleFav(p.station)}><Star size={18} className={p.isFav(p.station.stationuuid)?'text-acc':''} fill={p.isFav(p.station.stationuuid)?'currentColor':'none'}/></button>}
    </div>
