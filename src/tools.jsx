@@ -1,9 +1,9 @@
-import {useState} from 'react'
+import {useEffect,useState} from 'react'
 import {useRouter} from '@tanstack/react-router'
 import {useQuery} from '@tanstack/react-query'
-import {ArrowLeft,Check,Trash2,Copy,Upload} from 'lucide-react'
+import {ArrowLeft,Check,Trash2,Copy,Upload,Star,Play,Pause} from 'lucide-react'
 import QR from 'qrcode'
-import {usePlayer,stations} from './player'
+import {usePlayer,stationMeta} from './player'
 
 export function Shell({title,use,useLabel='Usar',UseIcon=Check,clear,children}){
  const r=useRouter()
@@ -61,10 +61,52 @@ export function Background(){
  </Shell>
 }
 
+const paises=[['BR','Brasil'],['PT','Portugal'],['US','Estados Unidos'],['AR','Argentina'],['CL','Chile'],['CO','Colômbia'],['MX','México'],['ES','Espanha'],['','Todos os países']]
+function StationRow({s,list}){
+ const p=usePlayer(),atual=p.station?.stationuuid===s.stationuuid
+ return <div className={'flex items-center gap-2 p-3 rounded-xl border '+(atual?'border-acc':'border-line')}>
+  <button aria-label={atual&&p.on?'Pausar':'Tocar'} className="p-2 rounded-full bg-acc text-on shrink-0" onClick={()=>p.playStation(s,list)}>{atual&&p.on?<Pause size={16}/>:<Play size={16}/>}</button>
+  <button className="flex-1 text-left min-w-0" onClick={()=>p.playStation(s,list)}>
+   <span className="block font-bold truncate">{s.name}</span>
+   <span className="block text-xs text-mute truncate">{stationMeta(s)||'País não informado'}</span>
+  </button>
+  <button aria-label={p.isFav(s.stationuuid)?'Tirar dos favoritos':'Favoritar'} className="p-2 shrink-0" onClick={()=>p.toggleFav(s)}><Star size={18} className={p.isFav(s.stationuuid)?'text-acc':''} fill={p.isFav(s.stationuuid)?'currentColor':'none'}/></button>
+ </div>
+}
 export function RadioScreen(){
  const p=usePlayer()
- return <Shell title="Rádio" use={p.toggle} useLabel={p.on?'Pausar':'Tocar'}>
-  {stations.map((s,i)=><button key={s.name} onClick={()=>p.play(i)} className={'block w-full text-left p-4 rounded-xl border '+(i===p.i?'border-acc':'border-line')}>{s.name}</button>)}
+ const [busca,setBusca]=useState(''),[q,setQ]=useState(''),[pais,setPais]=useState('BR')
+ useEffect(()=>{const t=setTimeout(()=>setQ(busca.trim()),600);return()=>clearTimeout(t)},[busca])
+ const {data,isLoading,isError}=useQuery({queryKey:['radio',q,pais],queryFn:async()=>{
+  const par=new URLSearchParams({hidebroken:'true',order:'clickcount',reverse:'true',limit:'40'})
+  if(q)par.set('name',q)
+  if(pais)par.set('countrycode',pais)
+  const r=await fetch(`https://de1.api.radio-browser.info/json/stations/search?${par}`)
+  if(!r.ok)throw new Error('radio-browser')
+  return r.json()
+ }})
+ const lista=data||[]
+ return <Shell title="Rádio" use={p.station?p.toggle:null} useLabel={p.on?'Pausar':'Tocar'}>
+  <div className="flex gap-2">
+   <input type="search" placeholder="Buscar estação" value={busca} onChange={e=>setBusca(e.target.value)} className="flex-1"/>
+   <select aria-label="País" value={pais} onChange={e=>setPais(e.target.value)} style={{width:'auto'}}>{paises.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select>
+  </div>
+  {p.erro&&<p role="status" className="text-sm text-acc">{p.erro}</p>}
+  {p.station&&<div className="p-3 rounded-xl bg-card border border-line space-y-2">
+   <p className="text-sm"><b>{p.on?'Tocando: ':'Estação: '}</b>{p.station.name}</p>
+   <div className="flex items-center gap-2 text-sm"><span>Volume</span><input type="range" min="0" max="1" step="0.05" value={p.volume} onChange={e=>p.setVolume(Number(e.target.value))} className="flex-1"/></div>
+   <div className="flex items-center gap-2 text-sm flex-wrap"><span>Desligar em:</span>
+    {[15,30,60].map(m=><button key={m} className={'px-3 py-1 rounded-full border '+(p.timerMin===m?'border-acc text-acc':'border-line')} onClick={()=>p.setTimer(m)}>{m} min</button>)}
+    {p.timerMin>0&&<button className="px-3 py-1 rounded-full border border-line" onClick={()=>p.setTimer(0)}>Cancelar timer</button>}
+   </div>
+  </div>}
+  {p.favs.length>0&&<><h2 className="font-bold pt-1">Favoritas</h2>{p.favs.map(s=><StationRow key={'f'+s.stationuuid} s={s} list={p.favs}/>)}</>}
+  <h2 className="font-bold pt-1">{q?`Resultados para “${q}”`:'Mais ouvidas'}</h2>
+  {isLoading&&<p className="text-mute">Buscando estações…</p>}
+  {isError&&<p className="text-mute">Não deu para carregar as estações agora. Confira a conexão e tente de novo.</p>}
+  {!isLoading&&!isError&&lista.length===0&&<p className="text-mute">Nenhuma estação encontrada.</p>}
+  {lista.map(s=><StationRow key={s.stationuuid} s={s} list={lista}/>)}
+  <p className="text-xs text-mute">Catálogo comunitário radio-browser.info; cada estação toca direto da fonte dela.</p>
  </Shell>
 }
 export const Soon=({title})=><Shell title={title}><p className="text-mute">Esta ferramenta ainda não faz parte do protótipo.</p></Shell>

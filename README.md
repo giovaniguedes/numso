@@ -17,7 +17,12 @@ servida pelo GitHub Pages a partir da pasta `/docs` da branch `main`.
 - QR Code Pix gera código de verdade.
 - Distância: apenas 4 cidades de exemplo, estrada simulada (não é a
   distância de estrada real do site atual).
-- Remover fundo e Rádio: telas de exemplo, sem processamento/stream real.
+- Remover fundo: tela de exemplo, sem processamento real.
+- Rádio: de verdade desde 2026-12-23 — catálogo comunitário radio-browser.info
+  (busca, país, mais ouvidas), streams HTTPS direto da fonte, favoritas no
+  aparelho, mini-player persistente com play/pausa/parar/próxima, volume,
+  timer de desligar e controles na tela de bloqueio (Media Session).
+  Mesmo desenho da rádio do site atual.
 
 ## Regras
 
